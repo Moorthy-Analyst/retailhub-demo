@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetailHub — Product Detail</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="datalayer.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="logo">Retail<span>Hub</span></div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="products.html" class="active">Products</a>
+    <a href="basket.html" class="basket-link">🛒 Basket</a>
+  </nav>
+</header>
+
+<div class="container">
+  <div class="pdp-wrap">
+    <div class="pdp-img">🧴</div>
+    <div class="pdp-info">
+      <h1>Hydrating Face Serum 30ml</h1>
+      <p>A lightweight daily serum with hyaluronic acid. Suitable for all skin types. Dermatologically tested.</p>
+      <div class="price">£18.00</div>
+      <button class="btn-primary" data-testid="add-to-cart" onclick="addToCart()">Add to Basket</button>
+    </div>
+  </div>
+</div>
+
+<div class="dl-monitor">
+  <h2>🔍 Live window.dataLayer Monitor</h2>
+  <div id="dl-log"></div>
+</div>
+
+<div id="cookie-banner" data-testid="cookie-banner">
+  <div class="cookie-text">
+    <h3>🍪 We use cookies</h3>
+    <p>RetailHub uses cookies to improve your experience and personalise content.</p>
+  </div>
+  <div class="cookie-btns">
+    <button class="btn-decline" data-testid="btn-decline" onclick="handleDecline()">Decline All</button>
+    <button class="btn-accept" data-testid="btn-accept" onclick="handleAccept()">Accept All</button>
+  </div>
+</div>
+
+<footer>RetailHub — Demo store for analytics QA training. Not a real shop.</footer>
+
+<script>
+  initCookieBanner();
+
+  // ⚠️ INTENTIONAL DEFECT #1: page_type should be 'product_detail'
+  // but developer typo'd it as 'productdetail' (missing underscore)
+  pushPageView('productdetail', 'RetailHub — Hydrating Face Serum');
+
+  // ⚠️ INTENTIONAL DEFECT #2: view_item is missing 'currency'
+  // and price is a STRING instead of a NUMBER
+  window.dataLayer.push({
+    event: 'view_item',
+    ecommerce: {
+      items: [
+        { item_id: 'SKU001', item_name: 'Hydrating Face Serum 30ml', price: '18.00', item_category: 'Skincare' }
+      ]
+    }
+  });
+
+  function addToCart() {
+    // ✅ CORRECT add_to_cart implementation
+    window.dataLayer.push({
+      event: 'add_to_cart',
+      ecommerce: {
+        currency: 'GBP',
+        value: 18.00,
+        items: [
+          { item_id: 'SKU001', item_name: 'Hydrating Face Serum 30ml', price: 18.00, quantity: 1, item_category: 'Skincare' }
+        ]
+      }
+    });
+    alert('Added to basket! (demo)');
+  }
+</script>
+
+</body>
+</html>

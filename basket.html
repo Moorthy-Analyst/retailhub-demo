@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetailHub — Basket</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="datalayer.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="logo">Retail<span>Hub</span></div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="products.html">Products</a>
+    <a href="basket.html" class="basket-link active">🛒 Basket</a>
+  </nav>
+</header>
+
+<div class="container">
+  <h1 style="color:#1e3a5f; margin-bottom:20px;">Your Basket</h1>
+
+  <div class="basket-item">
+    <div class="icon">🧴</div>
+    <div class="name">Hydrating Face Serum 30ml<div class="qty">Qty: 1</div></div>
+    <div class="price" style="font-weight:bold; color:#1e3a5f;">£18.00</div>
+  </div>
+  <div class="basket-item">
+    <div class="icon">💊</div>
+    <div class="name">Vitamin D3 1000IU — 90 Tablets<div class="qty">Qty: 2</div></div>
+    <div class="price" style="font-weight:bold; color:#1e3a5f;">£12.98</div>
+  </div>
+
+  <div class="basket-total">Total: £30.98</div>
+  <div style="text-align:right;">
+    <button class="btn-primary" data-testid="checkout-btn" onclick="beginCheckout()">Checkout</button>
+  </div>
+</div>
+
+<div class="dl-monitor">
+  <h2>🔍 Live window.dataLayer Monitor</h2>
+  <div id="dl-log"></div>
+</div>
+
+<div id="cookie-banner" data-testid="cookie-banner">
+  <div class="cookie-text">
+    <h3>🍪 We use cookies</h3>
+    <p>RetailHub uses cookies to improve your experience and personalise content.</p>
+  </div>
+  <div class="cookie-btns">
+    <button class="btn-decline" data-testid="btn-decline" onclick="handleDecline()">Decline All</button>
+    <button class="btn-accept" data-testid="btn-accept" onclick="handleAccept()">Accept All</button>
+  </div>
+</div>
+
+<footer>RetailHub — Demo store for analytics QA training. Not a real shop.</footer>
+
+<script>
+  initCookieBanner();
+  // ✅ page_view correct
+  pushPageView('basket', 'RetailHub — Basket');
+
+  // ⚠️ INTENTIONAL DEFECT #3: view_cart event is MISSING entirely.
+  // The GA4 spec requires a view_cart event on basket page load —
+  // the developer forgot to implement it. Playwright will catch this.
+
+  function beginCheckout() {
+    // ⚠️ INTENTIONAL DEFECT #4: wrong event name —
+    // spec says 'begin_checkout' but developer used 'checkout_start'
+    window.dataLayer.push({
+      event: 'checkout_start',
+      ecommerce: {
+        currency: 'GBP',
+        value: 30.98,
+        items: [
+          { item_id: 'SKU001', item_name: 'Hydrating Face Serum 30ml', price: 18.00, quantity: 1 },
+          { item_id: 'SKU002', item_name: 'Vitamin D3 1000IU', price: 6.49, quantity: 2 }
+        ]
+      }
+    });
+    alert('Proceeding to checkout! (demo)');
+  }
+</script>
+
+</body>
+</html>

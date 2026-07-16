@@ -1,0 +1,68 @@
+/* RetailHub — generic retail styling (no real brand) */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, Helvetica, sans-serif; background: #f6f7f9; color: #2d3436; }
+
+header { background: #1e3a5f; color: #fff; padding: 14px 28px; display: flex; align-items: center; gap: 20px; }
+.logo { font-size: 24px; font-weight: 800; letter-spacing: 0.5px; }
+.logo span { color: #4fc3a1; }
+nav a { color: #cfe3f5; text-decoration: none; margin-right: 18px; font-size: 14px; }
+nav a.active { color: #fff; border-bottom: 2px solid #4fc3a1; padding-bottom: 3px; }
+.basket-link { margin-left: auto; color: #fff !important; font-weight: bold; }
+
+.hero { background: linear-gradient(120deg, #1e3a5f, #2e6da4); color: #fff; padding: 48px 28px; text-align: center; }
+.hero h1 { font-size: 30px; margin-bottom: 8px; }
+.hero p { opacity: 0.85; }
+
+.container { max-width: 1000px; margin: 32px auto; padding: 0 20px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+
+.card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 2px 6px rgba(0,0,0,0.07); text-align: center; }
+.card .icon { font-size: 44px; margin-bottom: 10px; }
+.card h3 { font-size: 15px; color: #1e3a5f; margin-bottom: 6px; min-height: 36px; }
+.card .price { font-size: 17px; font-weight: bold; color: #1e3a5f; margin-bottom: 10px; }
+.card a, .card button {
+  display: inline-block; background: #4fc3a1; color: #fff; border: none;
+  padding: 9px 18px; border-radius: 6px; font-size: 13px; font-weight: bold;
+  cursor: pointer; text-decoration: none;
+}
+.card a:hover, .card button:hover { background: #3da88a; }
+
+.pdp-wrap { display: flex; gap: 32px; background: #fff; border-radius: 12px; padding: 28px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+.pdp-img { font-size: 110px; text-align: center; flex: 0 0 220px; background: #f0f4f8; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.pdp-info h1 { font-size: 24px; color: #1e3a5f; margin-bottom: 8px; }
+.pdp-info .price { font-size: 26px; font-weight: bold; color: #1e3a5f; margin: 12px 0; }
+.pdp-info p { font-size: 14px; color: #636e72; line-height: 1.6; margin-bottom: 16px; }
+.btn-primary { background: #4fc3a1; color: #fff; border: none; padding: 13px 28px; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; }
+.btn-primary:hover { background: #3da88a; }
+
+.basket-item { display: flex; align-items: center; gap: 16px; background: #fff; border-radius: 10px; padding: 16px 20px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+.basket-item .icon { font-size: 40px; }
+.basket-item .name { flex: 1; font-size: 15px; color: #1e3a5f; font-weight: bold; }
+.basket-item .qty { font-size: 13px; color: #636e72; }
+.basket-total { text-align: right; font-size: 18px; font-weight: bold; color: #1e3a5f; margin: 16px 0; }
+
+.dl-monitor { max-width: 1000px; margin: 28px auto 48px; padding: 0 20px; }
+.dl-monitor h2 { font-size: 16px; margin-bottom: 10px; color: #2d3436; }
+#dl-log {
+  background: #1a1a2e; color: #00ff9f; font-family: 'Courier New', monospace;
+  font-size: 11.5px; padding: 14px; border-radius: 8px; min-height: 120px; max-height: 260px; overflow-y: auto;
+}
+.dl-entry { border-bottom: 1px solid #2a2a4a; padding: 5px 0; }
+.dl-ts { color: #888; margin-right: 6px; }
+.dl-event { color: #ffd700; font-weight: bold; }
+.dl-key { color: #87ceeb; }
+.dl-val { color: #98fb98; }
+
+#cookie-banner {
+  position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+  border-top: 3px solid #1e3a5f; padding: 18px 28px; display: flex;
+  align-items: flex-start; gap: 20px; box-shadow: 0 -4px 18px rgba(0,0,0,0.14); z-index: 1000;
+}
+#cookie-banner h3 { font-size: 15px; color: #1e3a5f; margin-bottom: 5px; }
+#cookie-banner p { font-size: 12.5px; color: #636e72; line-height: 1.5; }
+.cookie-text { flex: 1; }
+.cookie-btns { display: flex; gap: 10px; flex-shrink: 0; }
+.btn-accept { background: #1e3a5f; color: #fff; border: none; border-radius: 5px; padding: 11px 22px; font-size: 13px; font-weight: bold; cursor: pointer; }
+.btn-decline { background: #fff; color: #1e3a5f; border: 2px solid #1e3a5f; border-radius: 5px; padding: 11px 22px; font-size: 13px; font-weight: bold; cursor: pointer; }
+
+footer { background: #1e3a5f; color: #9db8d4; text-align: center; padding: 20px; font-size: 12px; margin-top: 40px; }

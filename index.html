@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetailHub — Home</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="datalayer.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="logo">Retail<span>Hub</span></div>
+  <nav>
+    <a href="index.html" class="active">Home</a>
+    <a href="products.html">Products</a>
+    <a href="basket.html" class="basket-link">🛒 Basket</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>Everything you need, delivered</h1>
+  <p>Health · Beauty · Home · Electronics — your everyday retail store</p>
+</div>
+
+<div class="container">
+  <div class="grid">
+    <div class="card">
+      <div class="icon">🧴</div>
+      <h3>Skincare Range</h3>
+      <a href="products.html">Shop now</a>
+    </div>
+    <div class="card">
+      <div class="icon">💊</div>
+      <h3>Vitamins & Supplements</h3>
+      <a href="products.html">Shop now</a>
+    </div>
+    <div class="card">
+      <div class="icon">🎧</div>
+      <h3>Electronics</h3>
+      <a href="products.html">Shop now</a>
+    </div>
+  </div>
+</div>
+
+<div class="dl-monitor">
+  <h2>🔍 Live window.dataLayer Monitor</h2>
+  <div id="dl-log"></div>
+</div>
+
+<div id="cookie-banner" data-testid="cookie-banner">
+  <div class="cookie-text">
+    <h3>🍪 We use cookies</h3>
+    <p>RetailHub uses cookies to improve your experience and personalise content. Click Accept All to consent, or Decline All to reject non-essential cookies.</p>
+  </div>
+  <div class="cookie-btns">
+    <button class="btn-decline" data-testid="btn-decline" onclick="handleDecline()">Decline All</button>
+    <button class="btn-accept" data-testid="btn-accept" onclick="handleAccept()">Accept All</button>
+  </div>
+</div>
+
+<footer>RetailHub — Demo store for analytics QA training. Not a real shop.</footer>
+
+<script>
+  initCookieBanner();
+  // ✅ CORRECT implementation — all required fields present
+  pushPageView('homepage', 'RetailHub — Home');
+</script>
+
+</body>
+</html>
