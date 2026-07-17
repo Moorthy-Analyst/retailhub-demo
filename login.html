@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RetailHub — Sign In</title>
+  <link rel="stylesheet" href="style.css">
+  <script>window.dataLayer = window.dataLayer || [];</script>
+</head>
+<body>
+<nav class="nav">
+  <span class="nav-brand"><span>Retail</span>Hub</span>
+  <div class="nav-links"><a href="index.html">Home</a><a href="products.html">Products</a></div>
+  <div class="nav-right">
+    <span id="consent-pill" class="consent-indicator consent-pending">Consent: Pending</span>
+    <a href="basket.html" class="nav-basket">🛒<span class="basket-badge" id="basket-count"></span></a>
+  </div>
+</nav>
+
+<div class="page-container">
+  <div class="auth-container">
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</div>
+      <div class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Create Account</div>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div class="auth-form active" id="form-login">
+      <h2 class="auth-title">Welcome back</h2>
+      <div class="auth-error" id="login-error">Incorrect email or password. Please try again.</div>
+      <div class="auth-success" id="login-success">Signed in successfully! Redirecting...</div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input id="login-email" type="email" placeholder="jane@email.com" value="">
+      </div>
+      <div class="form-group">
+        <label>Password <span class="forgot-link">Forgot password?</span></label>
+        <input id="login-pass" type="password" placeholder="••••••••">
+      </div>
+      <button class="btn-auth" id="btn-login">Sign In</button>
+      <div class="auth-divider">or</div>
+      <button class="btn-social" id="btn-google-login">🌐 Continue with Google</button>
+      <button class="btn-social" id="btn-apple-login">🍎 Continue with Apple</button>
+      <p style="font-size:.8rem;color:#aaa;margin-top:1rem;text-align:center">
+        Hint: Use <strong>test@retailhub.com</strong> / <strong>password123</strong> or any email ending in <strong>@test.com</strong>
+      </p>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div class="auth-form" id="form-signup">
+      <h2 class="auth-title">Create your account</h2>
+      <div class="auth-error" id="signup-error"></div>
+      <div class="auth-success" id="signup-success">Account created! Signing you in...</div>
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input id="su-fname" placeholder="Jane"></div>
+        <div class="form-group"><label>Last Name</label><input id="su-lname" placeholder="Smith"></div>
+      </div>
+      <div class="form-group"><label>Email</label><input id="su-email" type="email" placeholder="jane@email.com"></div>
+      <div class="form-group"><label>Password</label><input id="su-pass" type="password" placeholder="Min 8 characters"></div>
+      <div class="form-group"><label>Confirm Password</label><input id="su-pass2" type="password" placeholder="Repeat password"></div>
+      <button class="btn-auth" id="btn-signup">Create Account</button>
+      <div class="auth-divider">or</div>
+      <button class="btn-social" id="btn-google-signup">🌐 Continue with Google</button>
+    </div>
+  </div>
+
+  <div class="dl-monitor" style="max-width:440px;margin:0 auto 2rem">
+    <h3>🔍 Live window.dataLayer Monitor</h3>
+    <div id="dl-monitor-output"></div>
+  </div>
+</div>
+
+<footer class="footer">RetailHub — Demo store for analytics QA training. Not a real shop.</footer>
+<div id="cookie-banner">
+  <p><strong>🍪 We use cookies</strong></p>
+  <button class="btn-decline" id="btn-decline">Decline All</button>
+  <button class="btn-accept" id="btn-accept">Accept All</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="datalayer.js"></script>
+<script>
+// Demo credentials
+const VALID_USERS = [
+  { email: 'test@retailhub.com', password: 'password123', first_name: 'Jane', last_name: 'Smith', user_id: 'USR001' },
+  { email: 'moorthy@test.com',   password: 'test1234',    first_name: 'Moorthy', last_name: 'N', user_id: 'USR002' },
+];
+
+function switchTab(tab) {
+  ['login','signup'].forEach(t => {
+    document.getElementById(`tab-${t}`).className    = `auth-tab${t===tab?' active':''}`;
+    document.getElementById(`form-${t}`).className   = `auth-form${t===tab?' active':''}`;
+  });
+  clearMessages();
+}
+
+function clearMessages() {
+  ['login-error','login-success','signup-error','signup-success'].forEach(id => {
+    document.getElementById(id).className = document.getElementById(id).className.replace(' show','');
+  });
+}
+
+// LOGIN
+document.getElementById('btn-login').addEventListener('click', () => {
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-pass').value;
+  clearMessages();
+
+  // Check credentials
+  const validEmail = email === 'test@retailhub.com' || email.endsWith('@test.com');
+  const validPass  = pass === 'password123' || pass === 'test1234' || pass.length >= 8;
+  const matchedUser = VALID_USERS.find(u => u.email === email && u.password === pass);
+  const fakeUser = validEmail && validPass ? { email, first_name: email.split('@')[0], last_name: '', user_id: 'USR' + Date.now() } : null;
+  const user = matchedUser || fakeUser;
+
+  if (!email || !pass) {
+    document.getElementById('login-error').textContent = 'Please enter email and password.';
+    document.getElementById('login-error').className = 'auth-error show';
+    pushLogin('email', false, '');
+    return;
+  }
+
+  if (user) {
+    setUser({ ...user, email });
+    pushLogin('email', true, user.user_id || 'USR_DEMO');
+    document.getElementById('login-success').className = 'auth-success show';
+    setTimeout(() => window.location.href = 'index.html', 1200);
+  } else {
+    document.getElementById('login-error').className = 'auth-error show';
+    pushLogin('email', false, '');
+  }
+});
+
+// SOCIAL LOGIN
+document.getElementById('btn-google-login').addEventListener('click', () => {
+  const user = { email: 'google.user@gmail.com', first_name: 'Google', last_name: 'User', user_id: 'USR_G001' };
+  setUser(user);
+  pushLogin('google', true, user.user_id);
+  document.getElementById('login-success').className = 'auth-success show';
+  setTimeout(() => window.location.href = 'index.html', 1200);
+});
+
+document.getElementById('btn-apple-login').addEventListener('click', () => {
+  const user = { email: 'apple.user@icloud.com', first_name: 'Apple', last_name: 'User', user_id: 'USR_A001' };
+  setUser(user);
+  pushLogin('apple', true, user.user_id);
+  document.getElementById('login-success').className = 'auth-success show';
+  setTimeout(() => window.location.href = 'index.html', 1200);
+});
+
+// SIGNUP
+document.getElementById('btn-signup').addEventListener('click', () => {
+  const fname  = document.getElementById('su-fname').value.trim();
+  const lname  = document.getElementById('su-lname').value.trim();
+  const email  = document.getElementById('su-email').value.trim();
+  const pass   = document.getElementById('su-pass').value;
+  const pass2  = document.getElementById('su-pass2').value;
+  const errEl  = document.getElementById('signup-error');
+  clearMessages();
+
+  if (!fname || !email || !pass) {
+    errEl.textContent = 'Please fill in all required fields.';
+    errEl.className = 'auth-error show'; return;
+  }
+  if (pass !== pass2) {
+    errEl.textContent = 'Passwords do not match.';
+    errEl.className = 'auth-error show'; return;
+  }
+  if (pass.length < 8) {
+    errEl.textContent = 'Password must be at least 8 characters.';
+    errEl.className = 'auth-error show'; return;
+  }
+  const userId = 'USR' + Date.now();
+  const user   = { first_name: fname, last_name: lname, email, user_id: userId };
+  setUser(user);
+  pushSignUp('email', userId);
+  document.getElementById('signup-success').className = 'auth-success show';
+  setTimeout(() => window.location.href = 'index.html', 1400);
+});
+
+document.getElementById('btn-google-signup').addEventListener('click', () => {
+  const user = { email: 'new.google@gmail.com', first_name: 'New', last_name: 'User', user_id: 'USR_NG001' };
+  setUser(user);
+  pushSignUp('google', user.user_id);
+  document.getElementById('signup-success').className = 'auth-success show';
+  setTimeout(() => window.location.href = 'index.html', 1400);
+});
+
+function updateConsentPill() {
+  const pill = document.getElementById('consent-pill');
+  const s = getConsent();
+  pill.textContent = `Consent: ${s.charAt(0).toUpperCase() + s.slice(1)}`;
+  pill.className = `consent-indicator consent-${s}`;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  updateConsentPill();
+  pushPageView({ page_type: 'login', page_section: 'authentication' });
+  renderMonitor();
+});
+</script>
+</body>
+</html>

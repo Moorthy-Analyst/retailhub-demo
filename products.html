@@ -1,91 +1,105 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RetailHub — Products</title>
-  <link rel="stylesheet" href="style.css" />
-  <script src="datalayer.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RetailHub — All Products</title>
+  <link rel="stylesheet" href="style.css">
+  <script>window.dataLayer = window.dataLayer || [];</script>
 </head>
 <body>
 
-<header>
-  <div class="logo">Retail<span>Hub</span></div>
-  <nav>
+<nav class="nav">
+  <span class="nav-brand"><span>Retail</span>Hub</span>
+  <div class="nav-links">
     <a href="index.html">Home</a>
     <a href="products.html" class="active">Products</a>
-    <a href="basket.html" class="basket-link">🛒 Basket</a>
-  </nav>
-</header>
+  </div>
+  <div class="nav-right">
+    <span id="consent-pill" class="consent-indicator consent-pending">Consent: Pending</span>
+    <a href="login.html" class="nav-user" id="nav-user-link">Sign In</a>
+    <a href="basket.html" class="nav-basket">🛒<span class="basket-badge" id="basket-count"></span></a>
+  </div>
+</nav>
 
-<div class="container">
-  <h1 style="color:#1e3a5f; margin-bottom:20px;">All Products</h1>
-  <div class="grid">
-    <div class="card">
-      <div class="icon">🧴</div>
-      <h3>Hydrating Face Serum 30ml</h3>
-      <div class="price">£18.00</div>
-      <a href="product.html?id=SKU001">View product</a>
-    </div>
-    <div class="card">
-      <div class="icon">💊</div>
-      <h3>Vitamin D3 1000IU — 90 Tablets</h3>
-      <div class="price">£6.49</div>
-      <a href="product.html?id=SKU002">View product</a>
-    </div>
-    <div class="card">
-      <div class="icon">🎧</div>
-      <h3>Wireless Earbuds Pro</h3>
-      <div class="price">£49.99</div>
-      <a href="product.html?id=SKU003">View product</a>
-    </div>
-    <div class="card">
-      <div class="icon">🪥</div>
-      <h3>Electric Toothbrush Sonic+</h3>
-      <div class="price">£34.00</div>
-      <a href="product.html?id=SKU004">View product</a>
-    </div>
+<div class="page-container">
+  <p class="breadcrumb"><a href="index.html">Home</a> <span>›</span> Products</p>
+  <h1 class="page-title">All Products</h1>
+  <div class="product-grid" id="product-grid"></div>
+
+  <div class="dl-monitor">
+    <h3>🔍 Live window.dataLayer Monitor</h3>
+    <div id="dl-monitor-output"><em style="color:#666">Waiting for events...</em></div>
   </div>
 </div>
 
-<div class="dl-monitor">
-  <h2>🔍 Live window.dataLayer Monitor</h2>
-  <div id="dl-log"></div>
+<footer class="footer">RetailHub — Demo store for analytics QA training. Not a real shop.</footer>
+
+<div id="cookie-banner">
+  <p><strong>🍪 We use cookies</strong> — RetailHub uses cookies to personalise your experience.</p>
+  <button class="btn-decline" id="btn-decline">Decline All</button>
+  <button class="btn-accept" id="btn-accept">Accept All</button>
 </div>
+<div class="toast" id="toast"></div>
 
-<div id="cookie-banner" data-testid="cookie-banner">
-  <div class="cookie-text">
-    <h3>🍪 We use cookies</h3>
-    <p>RetailHub uses cookies to improve your experience and personalise content.</p>
-  </div>
-  <div class="cookie-btns">
-    <button class="btn-decline" data-testid="btn-decline" onclick="handleDecline()">Decline All</button>
-    <button class="btn-accept" data-testid="btn-accept" onclick="handleAccept()">Accept All</button>
-  </div>
-</div>
-
-<footer>RetailHub — Demo store for analytics QA training. Not a real shop.</footer>
-
+<script src="datalayer.js"></script>
 <script>
-  initCookieBanner();
-  // ✅ CORRECT implementation
-  pushPageView('product_listing', 'RetailHub — Products');
+const ICONS = { SKU001:'🧴', SKU002:'💊', SKU003:'🎧', SKU004:'🪥' };
 
-  // ✅ CORRECT view_item_list with full ecommerce payload
-  window.dataLayer.push({
-    event: 'view_item_list',
-    item_list_name: 'All Products',
-    ecommerce: {
-      currency: 'GBP',
-      items: [
-        { item_id: 'SKU001', item_name: 'Hydrating Face Serum 30ml', price: 18.00, item_category: 'Skincare' },
-        { item_id: 'SKU002', item_name: 'Vitamin D3 1000IU', price: 6.49, item_category: 'Vitamins' },
-        { item_id: 'SKU003', item_name: 'Wireless Earbuds Pro', price: 49.99, item_category: 'Electronics' },
-        { item_id: 'SKU004', item_name: 'Electric Toothbrush Sonic+', price: 34.00, item_category: 'Personal Care' }
-      ]
+function buildGrid() {
+  const grid = document.getElementById('product-grid');
+  grid.innerHTML = '';
+  Object.values(PRODUCTS).forEach((p, idx) => {
+    const stars = '★'.repeat(Math.round(p.average_review_score)) + '☆'.repeat(5 - Math.round(p.average_review_score));
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.dataset.sku = p.item_id;
+    card.innerHTML = `
+      <div class="product-card-img">${ICONS[p.item_id] || '📦'}</div>
+      <div class="product-card-body">
+        <div class="product-card-name">${p.item_name}</div>
+        <div class="product-card-rating">${stars} (${p.review_count})</div>
+        <div class="product-card-price">£${p.price.toFixed(2)}</div>
+        <a class="btn-view" href="product.html?id=${p.item_id}" data-index="${idx+1}">View product</a>
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  // Delegate select_item on view-product click
+  grid.addEventListener('click', e => {
+    const link = e.target.closest('.btn-view');
+    if (!link) return;
+    const card = link.closest('.product-card');
+    const sku  = card.dataset.sku;
+    const idx  = parseInt(link.dataset.index);
+    if (getConsent() === 'granted') {
+      pushSelectItem(PRODUCTS[sku], 'All Products', idx);
     }
   });
-</script>
+}
 
+function initPage() {
+  const user = getUser();
+  if (user) document.getElementById('nav-user-link').textContent = `Hi, ${user.first_name}`;
+  updateConsentPill();
+  buildGrid();
+  pushPageView({ page_type: 'product_listing', page_section: 'plp' });
+  if (getConsent() === 'granted') fireEcommerceEvents();
+}
+window.__pageInit = fireEcommerceEvents;
+
+function fireEcommerceEvents() {
+  pushViewItemList(Object.values(PRODUCTS), 'All Products');
+}
+
+function updateConsentPill() {
+  const pill = document.getElementById('consent-pill');
+  const s = getConsent();
+  pill.textContent = `Consent: ${s.charAt(0).toUpperCase() + s.slice(1)}`;
+  pill.className = `consent-indicator consent-${s}`;
+}
+
+document.addEventListener('DOMContentLoaded', initPage);
+</script>
 </body>
 </html>

@@ -1,87 +1,196 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RetailHub — Basket</title>
-  <link rel="stylesheet" href="style.css" />
-  <script src="datalayer.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script>window.dataLayer = window.dataLayer || [];</script>
 </head>
 <body>
 
-<header>
-  <div class="logo">Retail<span>Hub</span></div>
-  <nav>
+<nav class="nav">
+  <span class="nav-brand"><span>Retail</span>Hub</span>
+  <div class="nav-links">
     <a href="index.html">Home</a>
     <a href="products.html">Products</a>
-    <a href="basket.html" class="basket-link active">🛒 Basket</a>
-  </nav>
-</header>
-
-<div class="container">
-  <h1 style="color:#1e3a5f; margin-bottom:20px;">Your Basket</h1>
-
-  <div class="basket-item">
-    <div class="icon">🧴</div>
-    <div class="name">Hydrating Face Serum 30ml<div class="qty">Qty: 1</div></div>
-    <div class="price" style="font-weight:bold; color:#1e3a5f;">£18.00</div>
   </div>
-  <div class="basket-item">
-    <div class="icon">💊</div>
-    <div class="name">Vitamin D3 1000IU — 90 Tablets<div class="qty">Qty: 2</div></div>
-    <div class="price" style="font-weight:bold; color:#1e3a5f;">£12.98</div>
+  <div class="nav-right">
+    <span id="consent-pill" class="consent-indicator consent-pending">Consent: Pending</span>
+    <a href="login.html" class="nav-user" id="nav-user-link">Sign In</a>
+    <a href="basket.html" class="nav-basket active">🛒<span class="basket-badge" id="basket-count"></span></a>
   </div>
+</nav>
 
-  <div class="basket-total">Total: £30.98</div>
-  <div style="text-align:right;">
-    <button class="btn-primary" data-testid="checkout-btn" onclick="beginCheckout()">Checkout</button>
+<div class="page-container">
+  <p class="breadcrumb"><a href="index.html">Home</a> <span>›</span> Basket</p>
+  <h1 class="page-title">Your Basket</h1>
+
+  <div id="basket-content"></div>
+
+  <div class="dl-monitor">
+    <h3>🔍 Live window.dataLayer Monitor</h3>
+    <div id="dl-monitor-output"><em style="color:#666">Waiting for events...</em></div>
   </div>
 </div>
 
-<div class="dl-monitor">
-  <h2>🔍 Live window.dataLayer Monitor</h2>
-  <div id="dl-log"></div>
+<footer class="footer">RetailHub — Demo store for analytics QA training. Not a real shop.</footer>
+<div id="cookie-banner">
+  <p><strong>🍪 We use cookies</strong> — RetailHub uses cookies to personalise your experience.</p>
+  <button class="btn-decline" id="btn-decline">Decline All</button>
+  <button class="btn-accept" id="btn-accept">Accept All</button>
 </div>
+<div class="toast" id="toast"></div>
 
-<div id="cookie-banner" data-testid="cookie-banner">
-  <div class="cookie-text">
-    <h3>🍪 We use cookies</h3>
-    <p>RetailHub uses cookies to improve your experience and personalise content.</p>
-  </div>
-  <div class="cookie-btns">
-    <button class="btn-decline" data-testid="btn-decline" onclick="handleDecline()">Decline All</button>
-    <button class="btn-accept" data-testid="btn-accept" onclick="handleAccept()">Accept All</button>
-  </div>
-</div>
-
-<footer>RetailHub — Demo store for analytics QA training. Not a real shop.</footer>
-
+<script src="datalayer.js"></script>
 <script>
-  initCookieBanner();
-  // ✅ page_view correct
-  pushPageView('basket', 'RetailHub — Basket');
+const ICONS = { SKU001:'🧴', SKU002:'💊', SKU003:'🎧', SKU004:'🪥' };
+let appliedCoupon = '';
+const VALID_COUPONS = { 'SAVE10': 0.10, 'SUMMER5': 0.05 };
 
-  // ⚠️ INTENTIONAL DEFECT #3: view_cart event is MISSING entirely.
-  // The GA4 spec requires a view_cart event on basket page load —
-  // the developer forgot to implement it. Playwright will catch this.
+function renderBasket() {
+  const basket  = getBasket();
+  const content = document.getElementById('basket-content');
 
-  function beginCheckout() {
-    // ⚠️ INTENTIONAL DEFECT #4: wrong event name —
-    // spec says 'begin_checkout' but developer used 'checkout_start'
-    window.dataLayer.push({
-      event: 'checkout_start',
-      ecommerce: {
-        currency: 'GBP',
-        value: 30.98,
-        items: [
-          { item_id: 'SKU001', item_name: 'Hydrating Face Serum 30ml', price: 18.00, quantity: 1 },
-          { item_id: 'SKU002', item_name: 'Vitamin D3 1000IU', price: 6.49, quantity: 2 }
-        ]
-      }
-    });
-    alert('Proceeding to checkout! (demo)');
+  if (basket.length === 0) {
+    content.innerHTML = `
+      <div class="basket-empty">
+        <div class="empty-icon">🛒</div>
+        <p>Your basket is empty</p>
+        <a href="products.html" style="color:#4ecdc4;display:block;margin-top:1rem">← Continue shopping</a>
+      </div>`;
+    return;
   }
-</script>
 
+  const subtotal  = basketTotal(basket);
+  const discount  = appliedCoupon ? subtotal * (VALID_COUPONS[appliedCoupon] || 0) : 0;
+  const shipping  = subtotal >= 25 ? 0 : 3.99;
+  const total     = subtotal - discount + shipping;
+
+  content.innerHTML = `
+    <div style="display:flex;gap:1.5rem;flex-wrap:wrap;align-items:flex-start">
+      <div style="flex:1;min-width:280px">
+        <div class="basket-items" id="basket-items-list"></div>
+      </div>
+      <div class="basket-summary" style="min-width:280px">
+        <h3 style="margin-bottom:1rem;color:#2d3561">Order Summary</h3>
+        <div class="coupon-row">
+          <input class="coupon-input" id="coupon-input" placeholder="Promo code (SAVE10)" value="${appliedCoupon}">
+          <button class="btn-coupon" id="btn-coupon">Apply</button>
+        </div>
+        <div class="summary-row"><span>Subtotal</span><span>£${subtotal.toFixed(2)}</span></div>
+        ${appliedCoupon ? `<div class="summary-row" style="color:#27ae60"><span>Discount (${appliedCoupon})</span><span>-£${discount.toFixed(2)}</span></div>` : ''}
+        <div class="summary-row"><span>Shipping</span><span>${shipping === 0 ? '<span style="color:#27ae60">FREE</span>' : '£' + shipping.toFixed(2)}</span></div>
+        ${shipping > 0 ? `<div style="font-size:.8rem;color:#888;margin-bottom:.5rem">Spend £${(25 - subtotal).toFixed(2)} more for free shipping</div>` : ''}
+        <div class="summary-row total"><span>Total</span><span>£${total.toFixed(2)}</span></div>
+        <button class="btn-checkout" id="btn-checkout">Proceed to Checkout →</button>
+        <a href="products.html" style="display:block;text-align:center;color:#888;font-size:.85rem;margin-top:.8rem">← Continue shopping</a>
+      </div>
+    </div>`;
+
+  // Build item rows
+  const list = document.getElementById('basket-items-list');
+  basket.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'basket-item';
+    row.dataset.idx = idx;
+    row.innerHTML = `
+      <div class="basket-item-icon">${ICONS[item.item_id] || '📦'}</div>
+      <div class="basket-item-info">
+        <div class="basket-item-name">${item.item_name}</div>
+        <div class="basket-item-price">£${(item.price * item.quantity).toFixed(2)}</div>
+        <div class="basket-item-qty">
+          <button class="qty-btn-sm" data-action="minus" data-sku="${item.item_id}">−</button>
+          <span>${item.quantity}</span>
+          <button class="qty-btn-sm" data-action="plus"  data-sku="${item.item_id}">+</button>
+        </div>
+        <button class="basket-item-remove" data-sku="${item.item_id}">🗑 Remove</button>
+      </div>
+      <div style="font-weight:700;color:#2d3561">£${item.price.toFixed(2)}<br><span style="font-weight:400;font-size:.8rem;color:#888">each</span></div>`;
+    list.appendChild(row);
+  });
+
+  // Quantity / remove handlers
+  list.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action],[data-sku]');
+    if (!btn) return;
+    const sku    = btn.dataset.sku;
+    const action = btn.dataset.action;
+    const basket = getBasket();
+    const item   = basket.find(i => i.item_id === sku);
+    if (!item) return;
+
+    if (btn.classList.contains('basket-item-remove')) {
+      pushRemoveFromCart(item, item.quantity);
+      saveBasket(basket.filter(i => i.item_id !== sku));
+    } else if (action === 'minus') {
+      if (item.quantity > 1) { item.quantity--; saveBasket(basket); }
+      else {
+        pushRemoveFromCart(item, 1);
+        saveBasket(basket.filter(i => i.item_id !== sku));
+      }
+    } else if (action === 'plus') {
+      item.quantity++;
+      saveBasket(basket);
+    }
+    renderBasket();
+  });
+
+  // Coupon
+  document.getElementById('btn-coupon').addEventListener('click', () => {
+    const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+    if (VALID_COUPONS[code]) {
+      appliedCoupon = code;
+      dlPush({ event: 'apply_coupon', coupon: code, coupon_type: 'percentage_discount' });
+      showToast(`Coupon ${code} applied!`);
+    } else {
+      dlPush({ event: 'coupon_error', coupon: code, error: 'invalid_coupon' });
+      showToast('Invalid coupon code', true);
+    }
+    renderBasket();
+  });
+
+  // Checkout
+  document.getElementById('btn-checkout').addEventListener('click', () => {
+    const basket = getBasket();
+    pushBeginCheckout(basket, appliedCoupon);
+    // Store coupon for checkout
+    sessionStorage.setItem('rh_coupon', appliedCoupon);
+    sessionStorage.setItem('rh_discount', discount.toFixed(2));
+    window.location.href = 'checkout.html';
+  });
+}
+
+function showToast(msg, error = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${error ? 'error' : ''} show`;
+  setTimeout(() => t.className = 'toast', 3000);
+}
+
+function initPage() {
+  const user = getUser();
+  if (user) document.getElementById('nav-user-link').textContent = `Hi, ${user.first_name}`;
+  updateConsentPill();
+  pushPageView({ page_type: 'basket', page_section: 'basket' });
+  renderBasket();
+  if (getConsent() === 'granted') {
+    pushViewCart(getBasket());
+  }
+}
+window.__pageInit = function() {
+  pushViewCart(getBasket());
+  renderBasket();
+};
+
+function updateConsentPill() {
+  const pill = document.getElementById('consent-pill');
+  const s = getConsent();
+  pill.textContent = `Consent: ${s.charAt(0).toUpperCase() + s.slice(1)}`;
+  pill.className = `consent-indicator consent-${s}`;
+}
+
+document.addEventListener('DOMContentLoaded', initPage);
+</script>
 </body>
 </html>

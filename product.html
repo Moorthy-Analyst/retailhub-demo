@@ -1,86 +1,154 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RetailHub — Product Detail</title>
-  <link rel="stylesheet" href="style.css" />
-  <script src="datalayer.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RetailHub — Product</title>
+  <link rel="stylesheet" href="style.css">
+  <script>window.dataLayer = window.dataLayer || [];</script>
 </head>
 <body>
 
-<header>
-  <div class="logo">Retail<span>Hub</span></div>
-  <nav>
+<nav class="nav">
+  <span class="nav-brand"><span>Retail</span>Hub</span>
+  <div class="nav-links">
     <a href="index.html">Home</a>
-    <a href="products.html" class="active">Products</a>
-    <a href="basket.html" class="basket-link">🛒 Basket</a>
-  </nav>
-</header>
+    <a href="products.html">Products</a>
+  </div>
+  <div class="nav-right">
+    <span id="consent-pill" class="consent-indicator consent-pending">Consent: Pending</span>
+    <a href="login.html" class="nav-user" id="nav-user-link">Sign In</a>
+    <a href="basket.html" class="nav-basket">🛒<span class="basket-badge" id="basket-count"></span></a>
+  </div>
+</nav>
 
-<div class="container">
-  <div class="pdp-wrap">
-    <div class="pdp-img">🧴</div>
-    <div class="pdp-info">
-      <h1>Hydrating Face Serum 30ml</h1>
-      <p>A lightweight daily serum with hyaluronic acid. Suitable for all skin types. Dermatologically tested.</p>
-      <div class="price">£18.00</div>
-      <button class="btn-primary" data-testid="add-to-cart" onclick="addToCart()">Add to Basket</button>
-    </div>
+<div class="page-container">
+  <p class="breadcrumb"><a href="index.html">Home</a> <span>›</span> <a href="products.html">Products</a> <span>›</span> <span id="bc-name">...</span></p>
+  <div class="pdp-layout" id="pdp-content"></div>
+
+  <div class="dl-monitor">
+    <h3>🔍 Live window.dataLayer Monitor</h3>
+    <div id="dl-monitor-output"><em style="color:#666">Waiting for events...</em></div>
   </div>
 </div>
 
-<div class="dl-monitor">
-  <h2>🔍 Live window.dataLayer Monitor</h2>
-  <div id="dl-log"></div>
+<footer class="footer">RetailHub — Demo store for analytics QA training. Not a real shop.</footer>
+
+<div id="cookie-banner">
+  <p><strong>🍪 We use cookies</strong> — RetailHub uses cookies to personalise your experience.</p>
+  <button class="btn-decline" id="btn-decline">Decline All</button>
+  <button class="btn-accept" id="btn-accept">Accept All</button>
 </div>
+<div class="toast" id="toast"></div>
 
-<div id="cookie-banner" data-testid="cookie-banner">
-  <div class="cookie-text">
-    <h3>🍪 We use cookies</h3>
-    <p>RetailHub uses cookies to improve your experience and personalise content.</p>
-  </div>
-  <div class="cookie-btns">
-    <button class="btn-decline" data-testid="btn-decline" onclick="handleDecline()">Decline All</button>
-    <button class="btn-accept" data-testid="btn-accept" onclick="handleAccept()">Accept All</button>
-  </div>
-</div>
-
-<footer>RetailHub — Demo store for analytics QA training. Not a real shop.</footer>
-
+<script src="datalayer.js"></script>
 <script>
-  initCookieBanner();
+const ICONS = { SKU001:'🧴', SKU002:'💊', SKU003:'🎧', SKU004:'🪥' };
+const DESCS = {
+  SKU001: 'A lightweight daily serum with hyaluronic acid. Suitable for all skin types. Dermatologically tested.',
+  SKU002: 'High-strength Vitamin D3 supporting bone health, immune function and energy levels. 90-day supply.',
+  SKU003: 'True wireless earbuds with active noise cancellation, 30hr battery, and crystal-clear audio.',
+  SKU004: 'Sonic+ electric toothbrush with 5 modes and 3-month replacement reminder. Dentist recommended.'
+};
 
-  // ⚠️ INTENTIONAL DEFECT #1: page_type should be 'product_detail'
-  // but developer typo'd it as 'productdetail' (missing underscore)
-  pushPageView('productdetail', 'RetailHub — Hydrating Face Serum');
+let currentProduct = null;
+let currentQty = 1;
 
-  // ⚠️ INTENTIONAL DEFECT #2: view_item is missing 'currency'
-  // and price is a STRING instead of a NUMBER
-  window.dataLayer.push({
-    event: 'view_item',
-    ecommerce: {
-      items: [
-        { item_id: 'SKU001', item_name: 'Hydrating Face Serum 30ml', price: '18.00', item_category: 'Skincare' }
-      ]
-    }
+function getSku() {
+  return new URLSearchParams(window.location.search).get('id') || 'SKU001';
+}
+
+function buildPDP(product) {
+  const stars = '★'.repeat(Math.round(product.average_review_score)) + '☆'.repeat(5 - Math.round(product.average_review_score));
+  document.getElementById('bc-name').textContent = product.item_name;
+  document.title = `RetailHub — ${product.item_name}`;
+
+  document.getElementById('pdp-content').innerHTML = `
+    <div class="pdp-image">${ICONS[product.item_id] || '📦'}</div>
+    <div class="pdp-info">
+      <span class="badge-stock">✓ In Stock</span>
+      <h1 class="pdp-name">${product.item_name}</h1>
+      <div class="pdp-rating">${stars} <span style="color:#888">(${product.review_count} reviews)</span></div>
+      <div class="pdp-price">£${product.price.toFixed(2)}</div>
+      <p class="pdp-desc">${DESCS[product.item_id] || ''}</p>
+      <div class="pdp-qty">
+        <button class="qty-btn" id="qty-minus">−</button>
+        <span class="qty-display" id="qty-display">1</span>
+        <button class="qty-btn" id="qty-plus">+</button>
+        <span style="color:#888;font-size:.9rem">units</span>
+      </div>
+      <button class="btn-add-cart" id="btn-add-cart">Add to Basket</button>
+    </div>`;
+
+  document.getElementById('qty-minus').addEventListener('click', () => {
+    if (currentQty > 1) { currentQty--; document.getElementById('qty-display').textContent = currentQty; }
+  });
+  document.getElementById('qty-plus').addEventListener('click', () => {
+    if (currentQty < 10) { currentQty++; document.getElementById('qty-display').textContent = currentQty; }
+  });
+  document.getElementById('btn-add-cart').addEventListener('click', addToBasket);
+}
+
+function addToBasket() {
+  const btn = document.getElementById('btn-add-cart');
+  const basket = getBasket();
+  const existing = basket.find(i => i.item_id === currentProduct.item_id);
+  if (existing) {
+    existing.quantity += currentQty;
+  } else {
+    basket.push({ ...currentProduct, quantity: currentQty });
+  }
+  saveBasket(basket);
+
+  // DataLayer
+  pushAddToCart(currentProduct, currentQty);
+
+  // Visual feedback
+  btn.textContent = '✓ Added!';
+  btn.classList.add('added');
+  showToast(`${currentProduct.item_name} added to basket!`);
+  setTimeout(() => { btn.textContent = 'Add to Basket'; btn.classList.remove('added'); }, 2000);
+}
+
+function showToast(msg, error = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${error ? 'error' : ''} show`;
+  setTimeout(() => { t.className = 'toast'; }, 3000);
+}
+
+function initPage() {
+  const user = getUser();
+  if (user) document.getElementById('nav-user-link').textContent = `Hi, ${user.first_name}`;
+  updateConsentPill();
+
+  const sku = getSku();
+  currentProduct = PRODUCTS[sku] || PRODUCTS['SKU001'];
+  buildPDP(currentProduct);
+
+  pushPageView({
+    page_type:    'product_detail',
+    page_section: 'pdp',
+    item_id:      currentProduct.item_id,
+    item_name:    currentProduct.item_name
   });
 
-  function addToCart() {
-    // ✅ CORRECT add_to_cart implementation
-    window.dataLayer.push({
-      event: 'add_to_cart',
-      ecommerce: {
-        currency: 'GBP',
-        value: 18.00,
-        items: [
-          { item_id: 'SKU001', item_name: 'Hydrating Face Serum 30ml', price: 18.00, quantity: 1, item_category: 'Skincare' }
-        ]
-      }
-    });
-    alert('Added to basket! (demo)');
-  }
-</script>
+  if (getConsent() === 'granted') fireEcommerceEvents();
+}
+window.__pageInit = fireEcommerceEvents;
 
+function fireEcommerceEvents() {
+  pushViewItem(currentProduct);
+}
+
+function updateConsentPill() {
+  const pill = document.getElementById('consent-pill');
+  const s = getConsent();
+  pill.textContent = `Consent: ${s.charAt(0).toUpperCase() + s.slice(1)}`;
+  pill.className = `consent-indicator consent-${s}`;
+}
+
+document.addEventListener('DOMContentLoaded', initPage);
+</script>
 </body>
 </html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RetailHub — Order Confirmed</title>
+  <link rel="stylesheet" href="style.css">
+  <script>window.dataLayer = window.dataLayer || [];</script>
+</head>
+<body>
+<nav class="nav">
+  <span class="nav-brand"><span>Retail</span>Hub</span>
+  <div class="nav-links"><a href="index.html">Home</a><a href="products.html">Products</a></div>
+  <div class="nav-right">
+    <span id="consent-pill" class="consent-indicator consent-pending">Consent: Pending</span>
+    <a href="basket.html" class="nav-basket">🛒<span class="basket-badge" id="basket-count"></span></a>
+  </div>
+</nav>
+
+<div class="page-container">
+  <div class="confirmation-card">
+    <div class="confirm-icon">✅</div>
+    <h1 class="confirm-title">Order Confirmed!</h1>
+    <p class="confirm-sub">Thank you for your order. You'll receive a confirmation email shortly.</p>
+    <div class="order-ref" id="order-ref">ORD-XXXXXXXXXX</div>
+    <div class="confirm-items" id="confirm-items"></div>
+    <a href="products.html" class="btn-continue">← Continue Shopping</a>
+  </div>
+
+  <div class="dl-monitor" style="max-width:700px;margin:0 auto 2rem">
+    <h3>🔍 Live window.dataLayer Monitor</h3>
+    <div id="dl-monitor-output"><em style="color:#666">Waiting for events...</em></div>
+  </div>
+</div>
+
+<footer class="footer">RetailHub — Demo store for analytics QA training. Not a real shop.</footer>
+<script src="datalayer.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const s = getConsent();
+  const pill = document.getElementById('consent-pill');
+  pill.textContent = `Consent: ${s.charAt(0).toUpperCase() + s.slice(1)}`;
+  pill.className = `consent-indicator consent-${s}`;
+
+  const orderId      = sessionStorage.getItem('rh_order_id') || 'ORD-DEMO';
+  const total        = sessionStorage.getItem('rh_order_total') || '0.00';
+  const shippingCost = parseFloat(sessionStorage.getItem('rh_shipping_cost') || '3.99');
+  const paymentType  = sessionStorage.getItem('rh_payment_type') || 'Credit Card';
+  const basket       = JSON.parse(sessionStorage.getItem('rh_order_basket') || '[]');
+  const coupon       = sessionStorage.getItem('rh_coupon') || '';
+
+  document.getElementById('order-ref').textContent = orderId;
+
+  const items = document.getElementById('confirm-items');
+  basket.forEach(i => {
+    items.innerHTML += `<div class="confirm-item"><span>${i.item_name} × ${i.quantity}</span><span>£${(i.price*i.quantity).toFixed(2)}</span></div>`;
+  });
+  items.innerHTML += `
+    <div class="confirm-item"><span>Shipping</span><span>£${shippingCost.toFixed(2)}</span></div>
+    <div class="confirm-total"><span>Total Paid</span><span>£${total}</span></div>`;
+
+  pushPageView({ page_type: 'order_confirmation', page_section: 'confirmation', transaction_id: orderId });
+
+  // purchase event fires here if it didn't fire on checkout (e.g. direct navigation)
+  if (getConsent() === 'granted' && basket.length > 0) {
+    pushPurchase(basket, orderId, shippingCost, coupon, paymentType);
+  }
+
+  // Clear session data
+  ['rh_order_id','rh_order_total','rh_shipping_cost','rh_payment_type','rh_order_basket','rh_coupon','rh_discount']
+    .forEach(k => sessionStorage.removeItem(k));
+});
+</script>
+</body>
+</html>

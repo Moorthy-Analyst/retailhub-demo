@@ -1,71 +1,139 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RetailHub — Home</title>
-  <link rel="stylesheet" href="style.css" />
-  <script src="datalayer.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script>window.dataLayer = window.dataLayer || [];</script>
 </head>
 <body>
 
-<header>
-  <div class="logo">Retail<span>Hub</span></div>
-  <nav>
+<!-- NAV -->
+<nav class="nav">
+  <span class="nav-brand"><span>Retail</span>Hub</span>
+  <div class="nav-links">
     <a href="index.html" class="active">Home</a>
     <a href="products.html">Products</a>
-    <a href="basket.html" class="basket-link">🛒 Basket</a>
-  </nav>
-</header>
+  </div>
+  <div class="nav-right">
+    <span id="consent-pill" class="consent-indicator consent-pending">Consent: Pending</span>
+    <a href="login.html" class="nav-user" id="nav-user-link">Sign In</a>
+    <a href="basket.html" class="nav-basket">🛒<span class="basket-badge" id="basket-count"></span></a>
+  </div>
+</nav>
 
-<div class="hero">
+<!-- HERO -->
+<section class="hero" data-promo-id="HERO_001" data-promo-name="Summer Health Sale">
   <h1>Everything you need, delivered</h1>
   <p>Health · Beauty · Home · Electronics — your everyday retail store</p>
-</div>
+</section>
 
-<div class="container">
-  <div class="grid">
-    <div class="card">
-      <div class="icon">🧴</div>
-      <h3>Skincare Range</h3>
-      <a href="products.html">Shop now</a>
-    </div>
-    <div class="card">
-      <div class="icon">💊</div>
-      <h3>Vitamins & Supplements</h3>
-      <a href="products.html">Shop now</a>
-    </div>
-    <div class="card">
-      <div class="icon">🎧</div>
-      <h3>Electronics</h3>
-      <a href="products.html">Shop now</a>
-    </div>
+<!-- CATEGORIES -->
+<div class="categories">
+  <div class="cat-card" data-category="Skincare" onclick="shopCategory('Skincare')">
+    <div class="cat-icon">🧴</div>
+    <h3>Skincare Range</h3>
+    <button class="btn-shop">Shop now</button>
+  </div>
+  <div class="cat-card" data-category="Vitamins" onclick="shopCategory('Vitamins')">
+    <div class="cat-icon">💊</div>
+    <h3>Vitamins &amp; Supplements</h3>
+    <button class="btn-shop">Shop now</button>
+  </div>
+  <div class="cat-card" data-category="Electronics" onclick="shopCategory('Electronics')">
+    <div class="cat-icon">🎧</div>
+    <h3>Electronics</h3>
+    <button class="btn-shop">Shop now</button>
+  </div>
+  <div class="cat-card" data-category="OralCare" onclick="shopCategory('OralCare')">
+    <div class="cat-icon">🪥</div>
+    <h3>Oral Care</h3>
+    <button class="btn-shop">Shop now</button>
   </div>
 </div>
 
-<div class="dl-monitor">
-  <h2>🔍 Live window.dataLayer Monitor</h2>
-  <div id="dl-log"></div>
-</div>
-
-<div id="cookie-banner" data-testid="cookie-banner">
-  <div class="cookie-text">
-    <h3>🍪 We use cookies</h3>
-    <p>RetailHub uses cookies to improve your experience and personalise content. Click Accept All to consent, or Decline All to reject non-essential cookies.</p>
-  </div>
-  <div class="cookie-btns">
-    <button class="btn-decline" data-testid="btn-decline" onclick="handleDecline()">Decline All</button>
-    <button class="btn-accept" data-testid="btn-accept" onclick="handleAccept()">Accept All</button>
+<!-- DL MONITOR -->
+<div class="page-container">
+  <div class="dl-monitor">
+    <h3>🔍 Live window.dataLayer Monitor</h3>
+    <div id="dl-monitor-output"><em style="color:#666">Waiting for events...</em></div>
   </div>
 </div>
 
-<footer>RetailHub — Demo store for analytics QA training. Not a real shop.</footer>
+<!-- FOOTER -->
+<footer class="footer">RetailHub — Demo store for analytics QA training. Not a real shop.</footer>
 
+<!-- COOKIE BANNER -->
+<div id="cookie-banner">
+  <p><strong>🍪 We use cookies</strong> — RetailHub uses cookies to personalise your experience and measure performance.</p>
+  <button class="btn-decline" id="btn-decline">Decline All</button>
+  <button class="btn-accept" id="btn-accept">Accept All</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="datalayer.js"></script>
 <script>
-  initCookieBanner();
-  // ✅ CORRECT implementation — all required fields present
-  pushPageView('homepage', 'RetailHub — Home');
-</script>
+// ── Page init ─────────────────────────────────────────────────────────────
+function initPage() {
+  // Update nav user state
+  const user = getUser();
+  const link = document.getElementById('nav-user-link');
+  if (user) { link.textContent = `Hi, ${user.first_name}`; link.href = '#'; }
 
+  // Consent pill
+  updateConsentPill();
+
+  // page_view always fires regardless of consent
+  pushPageView({
+    page_type:    'homepage',
+    page_section: 'hero'
+  });
+
+  // Ecommerce events only if consent granted
+  if (getConsent() === 'granted') {
+    fireEcommerceEvents();
+  }
+}
+window.__pageInit = fireEcommerceEvents;
+
+function fireEcommerceEvents() {
+  // view_promotion for hero banner
+  pushViewPromotion('HERO_001', 'Summer Health Sale', 'hero_banner');
+
+  // view_promotion for each category card
+  ['Skincare Range','Vitamins & Supplements','Electronics','Oral Care'].forEach((name, i) => {
+    pushViewPromotion(`CAT_00${i+1}`, name, `category_card_${i+1}`);
+  });
+}
+
+function shopCategory(cat) {
+  if (getConsent() === 'granted') {
+    dlPush({
+      event: 'select_promotion',
+      ecommerce: {
+        items: [{
+          promotion_id:   `CAT_${cat.toUpperCase()}`,
+          promotion_name: cat,
+          creative_name:  'category_card',
+          creative_slot:  'homepage_categories'
+        }]
+      }
+    });
+  }
+  window.location.href = 'products.html';
+}
+
+function updateConsentPill() {
+  const pill = document.getElementById('consent-pill');
+  const status = getConsent();
+  pill.textContent = `Consent: ${status.charAt(0).toUpperCase() + status.slice(1)}`;
+  pill.className = `consent-indicator consent-${status}`;
+}
+
+document.addEventListener('DOMContentLoaded', initPage);
+</script>
 </body>
 </html>
